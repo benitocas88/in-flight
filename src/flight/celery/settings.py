@@ -13,6 +13,8 @@ class BaseCelerySettings:
         "is_secure": env.bool("AWS_SQS_TRANSPORT_SECURE", default=True),
     }
 
+    imports = ("flight.orders.tasks",)
+
     timezone = "UTC"
     enable_utc = True
     task_serializer = "json"

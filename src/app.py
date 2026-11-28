@@ -42,6 +42,7 @@ def test() -> None:
                         },
                     },
                     "body": {
+                        "request_id": request_id,
                         "data": {
                             "order_id": "A-2023/01",
                             "payment": {"authorization_code": None, "status": "rejected"},
