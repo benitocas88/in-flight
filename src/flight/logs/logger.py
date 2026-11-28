@@ -22,7 +22,7 @@ def make_structlog() -> None:
     if Environment.app_env_production():
         renderer = structlog.processors.JSONRenderer()
     else:
-        renderer = structlog.dev.ConsoleRenderer()
+        renderer = structlog.dev.ConsoleRenderer(colors=True)
 
     dictConfig(
         {

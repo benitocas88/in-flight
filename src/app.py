@@ -31,7 +31,7 @@ def test() -> None:
                 "meta": {"request_id": request_id},
                 "webhook": {
                     "receiver": {
-                        "url": "https://webhook.site/92a71e0f-b81b-4f62-b8ab-2822c350759d",
+                        "url": "https://webhook.site/9a53da4f-44df-4553-8704-0a0a21b18cc1",
                         "auth": {
                             "key": "Bearer",
                             "value": (
