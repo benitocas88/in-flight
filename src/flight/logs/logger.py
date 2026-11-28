@@ -67,6 +67,6 @@ def make_structlog() -> None:
         ],
         context_class=dict,
         logger_factory=structlog.stdlib.LoggerFactory(),
-        wrapper_class=structlog.stdlib.BoundLogger,
+        wrapper_class=structlog.stdlib.BoundLogger,  # type: ignore[arg-type, unused-ignore]
         cache_logger_on_first_use=True,
     )
