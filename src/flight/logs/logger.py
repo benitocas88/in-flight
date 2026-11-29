@@ -1,12 +1,23 @@
+from logging import getLevelNamesMapping
 from logging.config import dictConfig
 
 import structlog
 
 from flight.logs.processors import add_event_details
+from flight.settings.base import env
 from flight.utils.environments import Environment
 
 
+def _configured_log_level() -> str:
+    level = env.str("LOG_LEVEL", default="INFO").upper()
+    if level not in getLevelNamesMapping():
+        valid_levels = ", ".join(sorted(getLevelNamesMapping()))
+        raise ValueError(f'Invalid LOG_LEVEL "{level}". Expected one of: {valid_levels}')
+    return level
+
+
 def make_structlog() -> None:
+    log_level = _configured_log_level()
     shared_processors: list[structlog.typing.Processor] = [
         structlog.contextvars.merge_contextvars,
         structlog.processors.add_log_level,
@@ -20,7 +31,7 @@ def make_structlog() -> None:
 
     renderer: structlog.typing.Processor
     if Environment.app_env_production():
-        renderer = structlog.processors.JSONRenderer()
+        renderer = structlog.processors.JSONRenderer(sort_keys=True)
     else:
         renderer = structlog.dev.ConsoleRenderer(colors=True)
 
@@ -43,16 +54,27 @@ def make_structlog() -> None:
                 "default": {
                     "class": "logging.StreamHandler",
                     "formatter": "stdout",
+                    "stream": "ext://sys.stdout",
                 },
             },
             "root": {
                 "handlers": ["default"],
-                "level": "INFO",
+                "level": log_level,
             },
             "loggers": {
                 "celery": {
                     "handlers": ["default"],
-                    "level": "INFO",
+                    "level": log_level,
+                    "propagate": False,
+                },
+                "httpx": {
+                    "handlers": ["default"],
+                    "level": "WARNING",
+                    "propagate": False,
+                },
+                "httpcore": {
+                    "handlers": ["default"],
+                    "level": "WARNING",
                     "propagate": False,
                 },
             },
