@@ -7,6 +7,11 @@ description: Guide PR descriptions, commit messages, and staged-diff checks befo
 
 Resolve repository paths from the repository root.
 
+## Python typing
+
+- Add precise type annotations to application code, but do not add type annotations
+  to tests. Mypy must exclude test files and directories.
+
 - Use `.github/pull_request_template.md` if present. Preserve all headings and their order;
   replace prompts with accurate content. If it is empty, has no placeholders, or is
   absent, add the required PR content without removing existing headings; if absent, use:

@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from functools import wraps
-from typing import Any, Callable, Dict, TypeVar
+from typing import Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 from structlog import get_logger
@@ -18,9 +19,9 @@ def schema_validator(
     def _validate(fxn: Callable[..., Result]) -> Callable[..., Result]:
         @wraps(fxn)
         def _task_validator(
-            meta: Dict[str, Any],
-            receiver: Dict[str, Any],
-            body: Dict[str, Any],
+            meta: dict[str, Any],
+            receiver: dict[str, Any],
+            body: dict[str, Any],
         ) -> Result:
             try:
                 validated_meta = MetaSchema.model_validate(meta)
