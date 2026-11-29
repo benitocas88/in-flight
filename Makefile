@@ -65,9 +65,9 @@ up: build
 logs:
 	$(COMPOSE_FILE) logs -f
 
-# Run lint checks. Set fix=--fix to apply fixes.
+# Run lint checks. Set fix=yes to apply fixes.
 # Usage: make run-linting
-# Apply fixes: make run-linting fix=--fix
+# Apply fixes: make run-linting fix=yes
 .PHONY: run-linting
 run-linting:
 	docker run --rm \
@@ -77,7 +77,7 @@ run-linting:
 		--volume "$(CURDIR)/scripts:/opt/scripts:ro" \
 		--volume "$(CURDIR)/pyproject.toml:/opt/project/pyproject.toml:ro" \
 		--workdir /home/in-flight \
-		in/flight:latest bash /opt/scripts/run-linting.sh $(fix)
+		$(UV_IMAGE) bash /opt/scripts/run-linting.sh $(fix)
 
 # Run the type checker.
 # Usage: make run-typer
@@ -90,12 +90,21 @@ run-typer:
 		--workdir /home/in-flight \
 		$(UV_IMAGE) sh /opt/scripts/run-typer.sh
 
-# Run tests. Set name to select a test.
+# Run tests. Set name to filter tests by pytest keyword expression.
 # Usage: make run-tests
-# Run one test: make run-tests name=tests/test_orders.py
+# Filter tests: make run-tests name=test_orders
 .PHONY: run-tests
 run-tests:
-	$(COMPOSE_FILE) run --rm flipys sh /opt/scripts/run-tests.sh $(name)
+	docker run --rm \
+		--user "$(shell id -u):$(shell id -g)" \
+		--env HOME=/tmp \
+		--env-file "$(CURDIR)/.env.local" \
+		--env BROKER_URL=memory:// \
+		--volume "$(CURDIR)/src:/home/in-flight/app:ro" \
+		--volume "$(CURDIR)/scripts/run-tests.sh:/opt/scripts/run-tests.sh:ro" \
+		--volume "$(CURDIR)/pyproject.toml:/home/in-flight/pyproject.toml:ro" \
+		--workdir /home/in-flight \
+		$(UV_IMAGE) sh /opt/scripts/run-tests.sh "$(name)"
 
 # Regenerate the lockfile (same as make lock).
 # Usage: make run-deps
