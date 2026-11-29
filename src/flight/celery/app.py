@@ -16,4 +16,6 @@ def make_celery(app: Flask) -> Celery:
     celery.set_default()
     app.extensions["celery"] = celery
 
+    import flight.celery.signals  # noqa: F401
+
     return celery
