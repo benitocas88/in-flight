@@ -1,26 +1,8 @@
 import json
 
 import httpx
-import pytest
 
 from flight.utils import http as http_module
-
-
-@pytest.mark.parametrize(
-    ("meta", "receiver", "error"),
-    [
-        ({"request_id": 123}, {"url": "https://example.com/webhook"}, "must be a string"),
-        ({"request_id": "request-123"}, {"url": None}, "must be a string"),
-        (
-            {"request_id": "request-123"},
-            {"url": "https://example.com/webhook", "auth": {"key": "Authorization"}},
-            "must contain string",
-        ),
-    ],
-)
-def test_http_client_rejects_invalid_configuration(meta, receiver, error):
-    with pytest.raises(TypeError, match=error):
-        http_module.HttpClient(meta, receiver)
 
 
 def test_http_client_posts_json_with_request_and_auth_headers(monkeypatch):

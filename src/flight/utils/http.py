@@ -22,25 +22,14 @@ class HttpClient:
         meta: Mapping[str, Any],
         receiver: Mapping[str, Any],
     ) -> None:
-        url = receiver.get("url")
-        if not isinstance(url, str):
-            raise TypeError("receiver['url'] must be a string")
-        self.url = url
+        self.url = receiver["url"]
 
         auth: dict[str, str] = {}
         credentials = receiver.get("auth")
         if credentials is not None:
-            if not isinstance(credentials, Mapping):
-                raise TypeError("receiver['auth'] must be a mapping")
-            key = credentials.get("key")
-            value = credentials.get("value")
-            if not isinstance(key, str) or not isinstance(value, str):
-                raise TypeError("receiver['auth'] must contain string key and value")
-            auth[key] = value
+            auth[credentials["key"]] = credentials["value"]
 
-        request_id = meta.get("request_id")
-        if not isinstance(request_id, str):
-            raise TypeError("meta['request_id'] must be a string")
+        request_id = meta["request_id"]
 
         headers = {
             "Accept": "application/json",
