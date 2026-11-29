@@ -45,9 +45,11 @@ services:
       AWS_PROFILE: "default"
       AWS_DEFAULT_PROFILE: "default"
       AWS_EC2_METADATA_DISABLED: "true"
-      AWS_ACCESS_KEY_ID: ""
-      AWS_SECRET_ACCESS_KEY: ""
-      AWS_SESSION_TOKEN: ""
+      # AWS_ACCESS_KEY_ID: ""
+      # AWS_SECRET_ACCESS_KEY: ""
+      # AWS_SESSION_TOKEN: ""
+      # SSL_CERT_FILE: "/aws-emulator/9297/ca.pem"
+      # CURL_CA_BUNDLE: "/aws-emulator/9297/ca.pem"
 
   aws-emulator:
     build:
