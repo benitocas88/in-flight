@@ -30,6 +30,8 @@ class BaseCelerySettings:
     task_create_missing_queues = False
     task_ignore_result = True
     task_acks_late = True
+    task_acks_on_failure = True
+    task_acks_on_timeout = False
     task_track_started = True
     task_reject_on_worker_lost = True
 
