@@ -1,6 +1,7 @@
 import json
+from collections.abc import Mapping
 from time import perf_counter
-from typing import Any, Dict, MutableMapping, Tuple, cast
+from typing import Any
 
 from httpx import Client, HTTPStatusError, Response, TimeoutException
 from structlog import get_logger
@@ -16,15 +17,19 @@ class HttpClient:
     url: str
     client: Client
 
-    def __init__(self, meta: Dict, receiver: Dict):
-        self.url = cast(str, receiver.get("url"))
+    def __init__(
+        self,
+        meta: Mapping[str, Any],
+        receiver: Mapping[str, Any],
+    ) -> None:
+        self.url = receiver["url"]
 
-        auth = {}
-        if "auth" in receiver:
-            sec = cast(dict, receiver.get("auth"))
-            auth.update({sec["key"]: sec["value"]})
+        auth: dict[str, str] = {}
+        credentials = receiver.get("auth")
+        if credentials is not None:
+            auth[credentials["key"]] = credentials["value"]
 
-        request_id = cast(str, meta.get("request_id"))
+        request_id = meta["request_id"]
 
         headers = {
             "Accept": "application/json",
@@ -36,7 +41,7 @@ class HttpClient:
         self.client = Client(headers=headers)
 
     @staticmethod
-    def __header_sanitizer(headers: MutableMapping) -> Dict:
+    def __header_sanitizer(headers: Mapping[str, str]) -> dict[str, str]:
         protected_keys = [
             "authorization",
             "token",
@@ -56,7 +61,7 @@ class HttpClient:
             elapsed_time=elapsed_time,
         )
 
-    def post(self, payload: Dict) -> Tuple[bool, int]:
+    def post(self, payload: dict[str, Any]) -> tuple[bool, int]:
         try:
             logger.info("webhook_request_started")
             started_at = perf_counter()
@@ -88,6 +93,10 @@ class HttpClient:
             self.client.close()
 
 
-def webhook_dispatcher(meta: Dict, receiver: Dict, body: Dict) -> Any:
+def webhook_dispatcher(
+    meta: dict[str, Any],
+    receiver: dict[str, Any],
+    body: dict[str, Any],
+) -> tuple[bool, int]:
     http = HttpClient(meta, receiver)
     return http.post(body)

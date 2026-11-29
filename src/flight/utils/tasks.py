@@ -1,9 +1,9 @@
+from collections.abc import Callable
 from functools import wraps
-from typing import Callable, TypeVar, cast
+from typing import Any, ParamSpec, TypeVar, cast
 
 from celery.app.task import Task
 from httpx import HTTPStatusError, TimeoutException
-from typing_extensions import ParamSpec
 
 from app import celery
 
@@ -19,13 +19,15 @@ P = ParamSpec("P")
 T = TypeVar("T")
 
 
-def celery_task_with_retry(name: str) -> Callable:
+def celery_task_with_retry(
+    name: str,
+) -> Callable[[Callable[P, T]], Callable[P, T]]:
     def wrapper_task(func: Callable[P, T]) -> Callable[P, T]:
         @celery.task(name=name, base=BaseTaskWithRetry)
         @wraps(func)
         def celery_task(*_: P.args, **kwargs: P.kwargs) -> T:
-            meta = cast(dict, kwargs.get("meta"))
-            webhook = cast(dict, kwargs.get("webhook"))
+            meta = cast(dict[str, Any], kwargs.get("meta"))
+            webhook = cast(dict[str, Any], kwargs.get("webhook"))
             return func(meta=meta, **webhook)  # type:ignore
 
         return celery_task
