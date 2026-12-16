@@ -1,4 +1,4 @@
-FROM python:3.15.2-trixie AS base
+FROM python:3.15.3-trixie AS base
 COPY --link --from=ghcr.io/astral-sh/uv:0.13.9 /uv /uvx /usr/local/bin/
 
 LABEL maintainer="beni522@gmail.com"
